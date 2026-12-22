@@ -150,17 +150,17 @@ trait InvoiceControllerTrait
 
     /** The state icon of a row — German title per state (the UI word for `final` is «verbucht», owner 2026-10-10). */
     private const INVOICE_STATE_LABELS = [
-        'invoicing' => 'in Fakturierung — Entwurf ohne Nummer, Vorschau möglich, nichts verbucht',
-        'issued'    => 'fakturiert — mit Nummer gedruckt, im Faktura-Journal, noch nicht verbucht',
-        'final'     => 'verbucht — mit Nummer gedruckt, unveränderlich; Korrektur mit Gutschrift',
-        'replaced'  => 'ersetzt — durch eine Rechnung mit neuer Nummer, nichts verbucht',
-        'deleted'   => 'gelöscht — mit Nummer aufbewahrt, nichts verbucht',
+        'invoicing' => 'in Fakturierung: Entwurf ohne Nummer, Vorschau möglich, nichts verbucht',
+        'issued'    => 'fakturiert: mit Nummer gedruckt, im Faktura-Journal, noch nicht verbucht',
+        'final'     => 'verbucht: mit Nummer gedruckt, unveränderlich; Korrektur mit Gutschrift',
+        'replaced'  => 'ersetzt: durch eine Rechnung mit neuer Nummer, nichts verbucht',
+        'deleted'   => 'gelöscht: mit Nummer aufbewahrt, nichts verbucht',
     ];
 
     /** How many documents one «Fakturieren» takes — a batch screen's size, not a limit of the writer. */
     private const INVOICE_BATCH_MAX = 200;
 
-    private const INVOICE_CONFLICT_MESSAGE = 'Das Dokument wurde inzwischen geändert — bitte neu laden und erneut prüfen.';
+    private const INVOICE_CONFLICT_MESSAGE = 'Das Dokument wurde inzwischen geändert. Bitte neu laden und erneut prüfen.';
 
     /** URL root of THIS mount — every link and form is built from it. */
     protected function invoiceListBase(): string
@@ -507,9 +507,9 @@ trait InvoiceControllerTrait
             return $this->invoiceNotFound();
         }
         if (!$document->isPosted() || $document->isCreditNote()) {
-            return $this->invoiceToMask((int) $document->getId(), 'error', $document->isCreditNote() ? 'Eine Gutschrift wird nicht bezahlt — sie reduziert eine Rechnung.' : ($document->isInJournal()
-                ? $document->documentName() . ' steht im Faktura-Journal und ist noch nicht verbucht — Zahlungen erst nach «Journal verbuchen».'
-                : $document->documentName() . ' ist noch in Fakturierung — erst «Fakturieren …», dann das Faktura-Journal verbuchen.'));
+            return $this->invoiceToMask((int) $document->getId(), 'error', $document->isCreditNote() ? 'Eine Gutschrift wird nicht bezahlt, sie reduziert eine Rechnung.' : ($document->isInJournal()
+                ? $document->documentName() . ' steht im Faktura-Journal und ist noch nicht verbucht. Zahlungen erst nach «Journal verbuchen».'
+                : $document->documentName() . ' ist noch in Fakturierung. Erst «Fakturieren …», dann das Faktura-Journal verbuchen.'));
         }
 
         return $document;
@@ -650,10 +650,7 @@ trait InvoiceControllerTrait
         if ($document === null) {
             return $this->invoiceNotFound();
         }
-        $kind    = $document->kind();
-        // A fee is never a draft (the dunning run books it at once): its mask shows what it carries — with VAT
-        // when it took the dunned invoice's code (DEBTOR-FEE-VAT-001), a reference the fee itself does not hold.
-        $form    = new InvoiceForm(DebtorCurrency::base(), $kind, $document->getCreditNoteOf(), $kind === InvoiceKind::Fee ? $document->carriesVat() : $this->invoicingService()->chargesVat($kind, $document->getCreditNoteOf()));
+        $form    = $this->invoiceFormOf($document);
         $refusal = $this->invoicingService()->editRefusal($document);
         // An ISSUED document of the mask (ADR-054 decision 12, step 4): its save is a correction — a revision
         // or a replacement, named BEFORE it is written; an invoice may change its customer (owner decision O4).
@@ -672,7 +669,7 @@ trait InvoiceControllerTrait
         }
         $post = $request->getPostParameters();
         if (!DI::getCsrfService()->validateEntityToken(trim((string) ($post['entity_csrf'] ?? '')), 'invoice', $id)) {
-            return $this->invoiceToMask($id, 'error', 'Ungültiges Formular-Token — bitte erneut versuchen.');
+            return $this->invoiceToMask($id, 'error', 'Ungültiges Formular-Token. Bitte erneut versuchen.');
         }
         $version = (int) ($post['version'] ?? 0);   // what THIS form was rendered from, not what is stored now
         $form->fromPost($post, $document, partyFixed: !$issued);
@@ -723,7 +720,7 @@ trait InvoiceControllerTrait
             if (($post['op'] ?? '') !== 'confirm' || $expect === null) {
                 $correction = $this->invoicingService()->classify($document, $draft);
                 if ($correction->isNone()) {
-                    return $this->invoiceCorrectionAnswer($id, 'info', 'Keine Änderung — nichts gespeichert. ' . $document->documentName() . ' bleibt, wie sie fakturiert wurde.');
+                    return $this->invoiceCorrectionAnswer($id, 'info', 'Keine Änderung, nichts gespeichert. ' . $document->documentName() . ' bleibt, wie sie fakturiert wurde.');
                 }
 
                 return $this->invoiceFormPage($form, $document, $version, $correction);
@@ -763,8 +760,8 @@ trait InvoiceControllerTrait
             return $this->invoiceFormPage($form, $this->invoices()->withLines($id) ?? $document, $version);
         }
         $text = (int) $standing->getId() !== $id
-            ? $standing->documentName() . ' ersetzt ' . $document->documentName() . ' — neue Nummer, im Faktura-Journal, noch nicht verbucht. ' . $document->documentName() . ' steht unter «Ersetzt».'
-            : $standing->documentName() . ' gespeichert — Version ' . $standing->getRevision() . ' (ID ' . $standing->getDocumentStamp() . '), die frühere Version bleibt archiviert. Im Faktura-Journal, noch nicht verbucht.';
+            ? $standing->documentName() . ' ersetzt ' . $document->documentName() . ': neue Nummer, im Faktura-Journal, noch nicht verbucht. ' . $document->documentName() . ' steht unter «Ersetzt».'
+            : $standing->documentName() . ' gespeichert: Version ' . $standing->getRevision() . ' (ID ' . $standing->getDocumentStamp() . '), die frühere Version bleibt archiviert. Im Faktura-Journal, noch nicht verbucht.';
 
         return $this->invoiceCorrectionAnswer((int) $standing->getId(), 'success', $text);
     }
@@ -804,8 +801,8 @@ trait InvoiceControllerTrait
         }
         $refusal = !$document->isInJournal()
             ? ($document->isDraft()
-                ? $document->documentName() . ' ist ein Entwurf — «Entwurf löschen …».'
-                : $document->documentName() . ' ist ' . $document->state()->label() . ' und wird nicht gelöscht' . ($document->isPosted() ? ' — eine Korrektur ist eine Gutschrift.' : '.'))
+                ? $document->documentName() . ' ist ein Entwurf: «Entwurf löschen …».'
+                : $document->documentName() . ' ist ' . $document->state()->label() . ' und wird nicht gelöscht' . ($document->isPosted() ? '. Eine Korrektur ist eine Gutschrift.' : '.'))
             : $this->invoicingService()->editRefusal($document);
         if ($refusal !== null) {
             return $this->invoiceToMask($id, 'error', $refusal);
@@ -820,7 +817,7 @@ trait InvoiceControllerTrait
             }
             try {
                 $deleted = $this->invoicingService()->delete($id, (int) ($post['version'] ?? 0), $reason);
-                $text    = $deleted->documentName() . ' gelöscht — sie bleibt mit ihrer Nummer und dem Grund unter «Gelöscht», nichts war verbucht.';
+                $text    = $deleted->documentName() . ' gelöscht. Sie bleibt mit ihrer Nummer und dem Grund unter «Gelöscht», nichts war verbucht.';
                 if ($this->invoiceIsFetch()) {
                     return $this->invoiceWindowSaved($id, WindowOrigin::of($request), $text);
                 }
@@ -867,8 +864,8 @@ trait InvoiceControllerTrait
         }
         if (!$document->isDraft()) {
             return $this->invoiceToMask($id, 'error', $document->isInJournal()
-                ? $document->documentName() . ' ist fakturiert (im Faktura-Journal) und hat ihre Nummer — sie wird nicht gelöscht.'
-                : $document->documentName() . ' ist verbucht und bleibt — eine Korrektur ist eine Gutschrift.');
+                ? $document->documentName() . ' ist fakturiert (im Faktura-Journal) und hat ihre Nummer, sie wird nicht gelöscht.'
+                : $document->documentName() . ' ist verbucht und bleibt. Eine Korrektur ist eine Gutschrift.');
         }
 
         return $this->invoicePage('confirmDiscard', [
@@ -916,7 +913,7 @@ trait InvoiceControllerTrait
 
             return $refuse(LockConflict::MESSAGE);
         }
-        $text = $name . ' gelöscht — er hatte keine Nummer, nichts war verbucht';
+        $text = $name . ' gelöscht. Er hatte keine Nummer, nichts war verbucht';
         if ($fetch) {
             $this->messageService->pushFlash('success', $text);
             $response = $this->fetch()->setStatus('success')->addCommand('close-window');
@@ -1003,7 +1000,7 @@ trait InvoiceControllerTrait
             if ($form->save(new ContactService($this->em()))) {
                 // The new contact becomes the customer only as a DEBTOR (owner 2026-10-18): «Debitor anlegen» follows.
                 $contact = $form->contact;
-                $text    = 'Kontakt «' . $contact->displayName() . '» erfasst — jetzt als Debitor anlegen';
+                $text    = 'Kontakt «' . $contact->displayName() . '» erfasst. Jetzt als Debitor anlegen';
                 if (!$this->invoiceIsFetch()) {
                     $this->messageService->pushFlashAfterRedirect('success', $text);
 
@@ -1063,6 +1060,45 @@ trait InvoiceControllerTrait
     }
 
     /**
+     * The form of an existing document, empty — the edit mask fills it ({@see InvoiceForm::startFrom()}).
+     * A fee is never a draft (the dunning run books it at once): its mask shows what it carries, with VAT
+     * when it took the dunned invoice's code (DEBTOR-FEE-VAT-001), a reference the fee itself does not hold.
+     */
+    private function invoiceFormOf(Invoice $document): InvoiceForm
+    {
+        $kind = $document->kind();
+
+        return new InvoiceForm(DebtorCurrency::base(), $kind, $document->getCreditNoteOf(), $kind === InvoiceKind::Fee ? $document->carriesVat() : $this->invoicingService()->chargesVat($kind, $document->getCreditNoteOf()));
+    }
+
+    /**
+     * The document window's help (ADR-048) as the mask attaches it — and its «Per E-Mail …»
+     * confirmation, which has none of its own, inherits it (HELP-INHERIT-001).
+     *
+     * @return array{path: string, nameSpace: string, context: array, title: string}
+     */
+    private static function invoiceFormHelp(InvoiceForm $form, ?Invoice $document, ?string $refusal): array
+    {
+        return [
+            'path'      => 'Backend/InvoiceController/form.help',
+            'nameSpace' => self::INVOICE_NS,
+            'context'   => ['form' => $form, 'document' => $document, 'editRefusal' => $refusal],
+            'title'     => 'Hilfe: ' . ($form->kind === InvoiceKind::CreditNote ? 'Gutschrift' : 'Rechnung'),
+        ];
+    }
+
+    /**
+     * The booking result list's help (ADR-048) — and its «Alle per E-Mail senden …» / «Erneut
+     * senden …» confirmation, which has none of its own, inherits it (HELP-INHERIT-001).
+     *
+     * @return array{path: string, nameSpace: string, context: array, title: string}
+     */
+    private static function invoiceResultHelp(): array
+    {
+        return ['path' => 'Backend/InvoiceController/bookingResult.help', 'nameSpace' => self::INVOICE_NS, 'context' => [], 'title' => 'Hilfe: Fakturiert'];
+    }
+
+    /**
      * The mask: the form with its pickers — the customer field (a new
      * invoice, {@see CustomerPicker}), the active payment terms and targets (+ the ones the document
      * carries), the tax codes (active + kept, module-vat's shared list) and
@@ -1076,7 +1112,7 @@ trait InvoiceControllerTrait
     {
         $targets = array_values(array_filter($this->em()->getRepository(PaymentTarget::class)->allInOrder(), fn(PaymentTarget $t) => $t->isActive() || $t->getCode() === $form->header('target')));
         $refusal = $document !== null ? $this->invoicingService()->editRefusal($document) : null;
-        $this->help->attach('Backend/InvoiceController/form.help', self::INVOICE_NS, ['form' => $form, 'document' => $document, 'editRefusal' => $refusal], 'Hilfe: ' . ($form->kind === InvoiceKind::CreditNote ? 'Gutschrift' : 'Rechnung'));
+        $this->help->attach(...self::invoiceFormHelp($form, $document, $refusal));
         $isInvoice = $document !== null && !$document->isCreditNote();
         $facts     = $document === null ? [] : [
             // What «Fakturieren» WILL print (owner 2026-10-13, review H5) — for a draft the payment part taken again.
@@ -1246,7 +1282,7 @@ trait InvoiceControllerTrait
     {
         $pairs = self::invoicePairs(DI::getRequest()->getGetParameter('doc'));
         if ($pairs === []) {
-            $this->messageService->pushFlashAfterRedirect('error', 'Keine Rechnung ausgewählt — in der Liste «In Fakturierung» ankreuzen.');
+            $this->messageService->pushFlashAfterRedirect('error', 'Keine Rechnung ausgewählt. In der Liste «In Fakturierung» ankreuzen.');
 
             return $this->redirect($this->invoiceListBase() . '/list', 303);
         }
@@ -1299,7 +1335,7 @@ trait InvoiceControllerTrait
         try {
             $done = $this->invoicingService()->issue($pairs);
         } catch (InvoiceConflictException) {
-            return $this->invoiceBookingRefused('Ein Entwurf der Auswahl wurde inzwischen bearbeitet oder gelöscht — nichts wurde fakturiert. Liste neu laden und die Auswahl prüfen.', $pairs);
+            return $this->invoiceBookingRefused('Ein Entwurf der Auswahl wurde inzwischen bearbeitet oder gelöscht. Nichts wurde fakturiert. Liste neu laden und die Auswahl prüfen.', $pairs);
         } catch (DebtorException $e) {
             return $this->invoiceBookingRefused('Nichts wurde fakturiert: ' . $e->getMessage(), $pairs);
         } catch (\Doctrine\DBAL\Exception $e) {
@@ -1318,7 +1354,7 @@ trait InvoiceControllerTrait
             return $this->invoiceBookingRefused('Nichts wurde fakturiert: das PDF-Archiv konnte nicht geschrieben werden (data/archive/debtor). Die Ursache steht im Fehlerprotokoll.', $pairs);
         }
         $names = implode(', ', array_map(fn(Invoice $d) => $d->documentName(), $done));
-        $this->messageService->pushFlashAfterRedirect('success', (count($done) === 1 ? $names . ' fakturiert' : count($done) . ' Dokumente fakturiert: ' . $names) . ' — im Faktura-Journal, noch nicht verbucht');
+        $this->messageService->pushFlashAfterRedirect('success', (count($done) === 1 ? $names . ' fakturiert' : count($done) . ' Dokumente fakturiert: ' . $names) . ', im Faktura-Journal, noch nicht verbucht');
 
         return $this->redirect($this->invoiceResultUrl(array_map(fn(Invoice $d) => (int) $d->getId(), $done)), 303);
     }
@@ -1342,7 +1378,7 @@ trait InvoiceControllerTrait
         $request   = DI::getRequest();
         $documents = $this->invoiceResultDocuments($request->getGetParameter('ids'));
         if ($documents === []) {
-            $this->messageService->pushFlashAfterRedirect('error', 'Keine fakturierten Dokumente gefunden — die Liste «Fakturiert» zeigt die im Faktura-Journal, «Verbucht» die übrigen.');
+            $this->messageService->pushFlashAfterRedirect('error', 'Keine fakturierten Dokumente gefunden. Die Liste «Fakturiert» zeigt die im Faktura-Journal, «Verbucht» die übrigen.');
 
             return $this->redirect($this->invoiceListBase() . '/list?view=issued', 303);
         }
@@ -1350,7 +1386,7 @@ trait InvoiceControllerTrait
         $mails      = $this->invoiceMails();
         $deliveries = $mails->deliveries($ids);
         // The page's help (ADR-048): «Hilfe» in the top bar — the buttons, the band, the next step.
-        $this->help->attach('Backend/InvoiceController/bookingResult.help', self::INVOICE_NS, [], 'Hilfe: Fakturiert');
+        $this->help->attach(...self::invoiceResultHelp());
 
         return $this->invoicePage('bookingResult', [
             'documents'  => $documents,
@@ -1485,6 +1521,8 @@ trait InvoiceControllerTrait
         $mails      = $this->invoiceMails();
         $senders    = $this->invoiceMailSenders();
         $deliveries = $mails->deliveries($ids);
+        // No help of its own (HELP-INHERIT-001): the result list's «Alle per E-Mail senden …».
+        $this->help->inherit(...self::invoiceResultHelp());
         $send       = [];
         $skip       = [];
         $done       = [];
@@ -1564,7 +1602,7 @@ trait InvoiceControllerTrait
             $docs       = array_values(array_filter($docs, static fn(Invoice $d) => !in_array($d, $done, true)));
             // Nothing mailable left (the rest has no address) — say «covered», not «no address».
             if ($done !== [] && array_filter($docs, static fn(Invoice $d) => InvoiceMails::skipReason($d) === null) === []) {
-                $this->messageService->pushFlashAfterRedirect('info', 'Nichts eingereiht — alle Dokumente mit E-Mail-Adresse sind bereits versendet oder im Postausgang. Einen Beleg nochmals senden: «Erneut senden …» in seiner Zeile.');
+                $this->messageService->pushFlashAfterRedirect('info', 'Nichts eingereiht: Alle Dokumente mit E-Mail-Adresse sind bereits versendet oder im Postausgang. Einen Beleg nochmals senden: «Erneut senden …» in seiner Zeile.');
 
                 return $this->redirect($url, 303);
             }
@@ -1580,9 +1618,9 @@ trait InvoiceControllerTrait
         $skipped = array_map(static fn(Invoice $d) => $d->documentName(), $result['skipped']);
         $rate    = $mails->rate();
         $message = $queued === 0
-            ? 'Keine E-Mail eingereiht — kein Dokument hat eine E-Mail-Adresse.'
+            ? 'Keine E-Mail eingereiht: Kein Dokument hat eine E-Mail-Adresse.'
             : ($queued === 1 ? '1 E-Mail' : $queued . ' E-Mails') . ' im Postausgang' . ($resend !== null ? ' (erneut: ' . $resend->documentName() . ')' : '')
-              . ($rate !== '' ? ' — Versand ' . $rate : '') . '.';
+              . ($rate !== '' ? ', Versand ' . $rate : '') . '.';
         if ($skipped !== []) {
             $message .= ' Ohne E-Mail-Adresse übersprungen: ' . implode(', ', $skipped) . '.';
         }
@@ -1614,6 +1652,8 @@ trait InvoiceControllerTrait
         $reason  = InvoiceMails::skipReason($document);
         $before  = $mails->available() ? ($mails->deliveries([$id])[$id] ?? []) : [];
         $window  = $this->invoiceIsFetch();
+        // No help of its own (HELP-INHERIT-001): the document window's, whose «Per E-Mail …» explains the mail.
+        $this->help->inherit(...self::invoiceFormHelp($this->invoiceFormOf($document)->startFrom($document), $document, $this->invoicingService()->editRefusal($document)));
 
         $response = $this->html([
             'documentName' => $document->documentName(),
@@ -1662,7 +1702,7 @@ trait InvoiceControllerTrait
             return $this->invoiceToMask($id, 'error', 'Nichts wurde eingereiht: ' . ($senders->isEmpty() ? \Z77\Shared\Mail\SenderIdentities::MISSING : 'Der gewählte Absender gehört nicht zu deinem User.'));
         }
         if (($reason = InvoiceMails::skipReason($document)) !== null) {
-            return $this->invoiceToMask($id, 'error', $document->documentName() . ': ' . $reason . ' — keine E-Mail eingereiht.');
+            return $this->invoiceToMask($id, 'error', $document->documentName() . ': ' . $reason . '. Keine E-Mail eingereiht.');
         }
         $mails = $this->invoiceMails();
         $again = InvoiceMails::isCovered($mails->deliveries([$id])[$id] ?? [], $document);
@@ -1672,7 +1712,7 @@ trait InvoiceControllerTrait
             return $this->invoiceToMask($id, 'error', 'Nichts wurde eingereiht: ' . $e->getMessage());
         }
         $rate = $mails->rate();
-        $text = $document->documentName() . ': E-Mail im Postausgang' . ($again ? ' (erneut)' : '') . ($rate !== '' ? ' — Versand ' . $rate : '') . '.';
+        $text = $document->documentName() . ': E-Mail im Postausgang' . ($again ? ' (erneut)' : '') . ($rate !== '' ? ', Versand ' . $rate : '') . '.';
         if ($this->invoiceIsFetch()) {
             return $this->invoiceWindowSaved($id, WindowOrigin::of($request), $text);
         }

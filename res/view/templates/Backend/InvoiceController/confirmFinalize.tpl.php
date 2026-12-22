@@ -46,7 +46,7 @@ $actionBase = $actionBase ?? '/backend/finance/invoice';
             <h2 class="be-list__section-title">Fakturieren <small class="be-list__cell--muted">· <?= count($documents) ?> Dokument<?= count($documents) === 1 ? '' : 'e' ?><?= $total !== null ? ' · ' . e($fmt($total)) : '' ?></small></h2>
         </div>
         <?php if ($stale !== []): ?>
-        <div class="be-modal__alert be-modal__alert--error">Seit der Auswahl geändert, bereits fakturiert oder nicht mehr vorhanden — ausgelassen: <?= e(implode(', ', array_map(static fn(int $id) => '#' . $id, $stale))) ?>. Liste neu laden.</div>
+        <div class="be-modal__alert be-modal__alert--error">Seit der Auswahl geändert, bereits fakturiert oder nicht mehr vorhanden, ausgelassen: <?= e(implode(', ', array_map(static fn(int $id) => '#' . $id, $stale))) ?>. Liste neu laden.</div>
         <?php endif; ?>
         <div class="be-list__table" style="--be-list-cols: 5rem 6.5rem minmax(10rem, 2fr) 8rem">
             <?php foreach ($documents as $document): ?>
@@ -60,6 +60,6 @@ $actionBase = $actionBase ?? '/backend/finance/invoice';
             </div>
             <?php endforeach; ?>
         </div>
-        <p class="be-form__hint">Fakturieren vergibt die Belegnummern, legt das PDF jedes Dokuments unveränderlich ab (mit seiner ID neben der Nummer) und zeigt die Dokumente danach als Liste — jedes PDF einzeln, alle als ein PDF, als ZIP oder per E-Mail. <strong>Verbucht wird noch nichts:</strong> die Dokumente stehen im <strong>Faktura-Journal</strong>, bis es mit «Journal verbuchen» in die Buchhaltung übernommen wird.</p>
+        <p class="be-form__hint">Fakturieren vergibt die Belegnummern und legt das PDF jedes Dokuments unveränderlich ab (mit seiner ID neben der Nummer). <strong>Verbucht wird noch nichts:</strong> die Dokumente stehen im <strong>Faktura-Journal</strong>, bis es mit «Journal verbuchen» in die Buchhaltung übernommen wird.</p>
     </form>
 </div>

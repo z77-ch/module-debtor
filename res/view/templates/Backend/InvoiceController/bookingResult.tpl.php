@@ -48,7 +48,7 @@ if ($status !== null && $status['waiting'] + $status['sent'] > 0) {
     $band = match (true) {
         $status['waiting'] === 0 => $all ? 'Alle versendet' : $plural($status['sent']) . ' versendet',
         default                  => ($all && $status['sent'] === 0 ? 'Alle im Postausgang' : $plural($status['waiting']) . ' im Postausgang')
-                                    . ($status['rate'] !== '' ? ' — Versand ' . $status['rate'] : '')
+                                    . ($status['rate'] !== '' ? ', Versand ' . $status['rate'] : '')
                                     . ($status['sent'] > 0 ? ' · ' . $status['sent'] . ' versendet' : ''),
     };
     if (!$all) {
@@ -106,14 +106,17 @@ if ($status !== null && $status['waiting'] + $status['sent'] > 0) {
                     <span class="be-list__cell be-list__cell--num"><?= e(($document->isCreditNote() ? '−' : '') . $fmt($document->getGrossTotal())) ?></span>
                     <span class="be-list__cell be-list__cell--wrap"><?php if ($email !== ''): ?><?= e($email) ?><?php if (InvoiceMails::recipientOf($document) === ''): ?> <small class="be-list__cell--muted">(ungültig)</small><?php endif; ?><?php else: ?><span class="be-list__cell--muted">keine E-Mail-Adresse</span><?php endif; ?></span>
                     <span class="be-list__cell be-list__cell--wrap be-list__cell--muted"><?= $sent !== [] ? e(InvoiceMails::deliveryLine($sent[count($sent) - 1])) : '' ?></span>
-                    <span class="be-list__cell"><button type="button" class="be-icon-btn" title="Aktionen" aria-haspopup="menu" aria-expanded="false" aria-label="Aktionen <?= e($document->documentName()) ?>" data-menu-open="<?= e($actionBase . '/result-actions?id=' . $id . '&' . $query) ?>">⋮</button></span>
+                    <span class="be-list__cell"><button type="button" class="be-icon-btn" title="Aktionen" aria-haspopup="menu" aria-expanded="false" aria-label="Aktionen: «<?= e($document->documentName()) ?>»" data-menu-open="<?= e($actionBase . '/result-actions?id=' . $id . '&' . $query) ?>">⋮</button></span>
                 </div>
             </div>
             <?php endforeach; ?>
         </div>
-        <p class="be-form__hint">
-            Die Dokumente sind fakturiert, ihre PDFs unveränderlich abgelegt; verbucht werden sie mit «Journal verbuchen» im Faktura-Journal. <?= $mailable ? ($withMail === $count ? 'Alle haben eine E-Mail-Adresse.' : $withMail . ' von ' . $count . ' haben eine E-Mail-Adresse — die anderen werden beim Versand übersprungen.') : 'Für den Versand per E-Mail fehlt das Modul «Mailing» (Postausgang).' ?>
-            Diese Liste bleibt über ihre Adresse erreichbar; die PDFs lassen sich auch später in den Listen «Fakturiert» und «Verbucht» öffnen.
-        </p>
+        <?php // State lines only (hint sweep 2026-12-22, D7): the next step, the page's address and the
+              // later PDFs are the help's (`bookingResult.help`). ?>
+        <?php if (!$mailable): ?>
+        <p class="be-form__hint">Für den Versand per E-Mail fehlt das Modul «Mailing» (Postausgang).</p>
+        <?php elseif ($withMail < $count): ?>
+        <p class="be-form__hint"><?= $withMail ?> von <?= $count ?> haben eine E-Mail-Adresse, die anderen werden beim Versand übersprungen.</p>
+        <?php endif; ?>
     </div>
 </div>

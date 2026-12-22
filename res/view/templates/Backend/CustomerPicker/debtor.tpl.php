@@ -41,7 +41,7 @@ $error   = static fn(string $field): string => $validator !== null && $validator
         ], 'Z77\\Shared') ?>
 
         <div class="be-list__section-header">
-            <h2 class="be-list__section-title">«<?= e($name) ?>» ist noch kein Debitor — Debitor anlegen</h2>
+            <h2 class="be-list__section-title">«<?= e($name) ?>» ist noch kein Debitor: Debitor anlegen</h2>
         </div>
 
         <?php if ($validator !== null && $validator->hasErrors()): ?>
@@ -65,12 +65,11 @@ $error   = static fn(string $field): string => $validator !== null && $validator
                     <option value="gross"<?= $priceMode === 'gross' ? ' selected' : '' ?>>brutto (inkl. MWST)</option>
                 </select>
                 <?= raw($error('price_mode')) ?>
-                <small class="be-form__hint">Damit beginnt jeder Auftrag und jede Rechnung dieses Kunden — im Beleg änderbar.</small>
             </div>
             <div class="be-form__field" data-z77-field-wrapper>
                 <label for="customer-debtor-terms">Zahlungskonditionen</label>
                 <select id="customer-debtor-terms" name="terms" required aria-invalid="<?= $error('payment_terms_code') !== '' ? 'true' : 'false' ?>">
-                    <option value="">— wählen —</option>
+                    <option value="">– wählen –</option>
                     <?php foreach ($terms as $row): ?>
                     <option value="<?= e($row->getCode()) ?>"<?= $row->getCode() === $termsCode ? ' selected' : '' ?>><?= e($row->getLabel()) ?></option>
                     <?php endforeach; ?>

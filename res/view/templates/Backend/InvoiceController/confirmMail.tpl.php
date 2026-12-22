@@ -13,7 +13,9 @@
  * posts `resend` — the deliberate second mail.
  *
  * A PAGE like the booking print's own confirmation (DEBTOR-WIN-002); the action row first
- * (ADR-049). Without JavaScript a plain form.
+ * (ADR-049). No hint paragraph (hint sweep 2026-12-22, D7): how a document mail is built and sent
+ * is the help of the result list (`bookingResult.help`, «Alle per E-Mail senden …»), which the page
+ * inherits (HELP-INHERIT-001). Without JavaScript a plain form.
  *
  * @var list<array{document: \Z77\Module\Debtor\Entities\Invoice, mail: array{to: string, subject: string, language: string}}> $send
  * @var list<array{document: \Z77\Module\Debtor\Entities\Invoice, reason: string}> $skip
@@ -58,9 +60,9 @@ $resend     = $resend ?? 0;
             <?php endif; ?>
         </div>
         <?php if (!$mailable): ?>
-        <div class="be-modal__alert be-modal__alert--error">Das Modul «Mailing» (Postausgang) ist nicht installiert — Belege können nicht per E-Mail gesendet werden.</div>
+        <div class="be-modal__alert be-modal__alert--error">Das Modul «Mailing» (Postausgang) ist nicht installiert. Belege können nicht per E-Mail gesendet werden.</div>
         <?php elseif (!$mailReady): ?>
-        <div class="be-modal__alert">Der E-Mail-Versand ist nicht eingerichtet (Service › E-Mail, Absender und Versandart) — die E-Mails warten im Postausgang, bis er es ist.</div>
+        <div class="be-modal__alert">Der E-Mail-Versand ist nicht eingerichtet (Service › E-Mail, Absender und Versandart). Die E-Mails warten im Postausgang, bis er es ist.</div>
         <?php endif; ?>
         <?php if ($send !== []): ?>
         <?= $this->partial('partials/senderIdentityField', $senders, 'Z77\\Shared') ?>
@@ -81,11 +83,10 @@ $resend     = $resend ?? 0;
         </div>
         <?php endif; ?>
         <?php if ($done !== []): ?>
-        <div class="be-modal__alert" data-mail-done>Bereits versendet oder im Postausgang — nicht nochmals: <?= e(implode(', ', array_map(static fn($d) => $d->documentName(), $done))) ?>.<?= $n === 0 ? ' Alle Dokumente sind erledigt.' : '' ?> Einen Beleg nochmals senden: «Erneut senden …» in seiner Zeile der Liste.</div>
+        <div class="be-modal__alert" data-mail-done>Bereits versendet oder im Postausgang, nicht nochmals: <?= e(implode(', ', array_map(static fn($d) => $d->documentName(), $done))) ?>.<?= $n === 0 ? ' Alle Dokumente sind erledigt.' : '' ?> Einen Beleg nochmals senden: «Erneut senden …» in seiner Zeile der Liste.</div>
         <?php endif; ?>
         <?php if ($skip !== []): ?>
-        <div class="be-modal__alert" data-mail-skipped>Übersprungen (keine E-Mail): <?= e(implode(', ', array_map(static fn(array $s) => $s['document']->documentName() . ($s['reason'] !== '' ? ' — ' . $s['reason'] : ''), $skip))) ?>. Die Adresse steht auf dem Beleg (Rechnungsadresse); ein fakturierter Beleg ändert sie nicht mehr.</div>
+        <div class="be-modal__alert" data-mail-skipped>Übersprungen (keine E-Mail): <?= e(implode(', ', array_map(static fn(array $s) => $s['document']->documentName() . ($s['reason'] !== '' ? ' (' . $s['reason'] . ')' : ''), $skip))) ?>. Die Adresse steht auf dem Beleg (Rechnungsadresse); ein fakturierter Beleg ändert sie nicht mehr.</div>
         <?php endif; ?>
-        <p class="be-form__hint">Jeder Beleg geht als eigene E-Mail mit seinem PDF im Anhang an die E-Mail-Adresse seiner Rechnungsadresse, in der Sprache des Belegs. Betreff und Text: Service › E-Mail › Beleg-Mails; Absender ist das eingerichtete Mail-Konto, mit deinem Anzeigenamen («Senden als»); Antworten gehen an die gewählte Adresse. Der Versand läuft im Hintergrund, in Paketen (Service › Postausgang).</p>
     </form>
 </div>

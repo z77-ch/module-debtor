@@ -24,6 +24,7 @@
  * @var array<int, \Z77\Shared\Money\Money> $open  invoice id → open amount now
  * @var array<string, int> $counts  of the whole message, per state
  * @var bool $partial  the list may not show every transaction
+ * @var int $hidden  matched transactions «Verbuchen» books that the list does not show now
  * @var array<string, string> $states
  * @var string $invoiceBase
  * @var callable $fmt
@@ -47,6 +48,7 @@ $rowContext = [
     <?= $this->partial('Backend/BankImportController/unbookedBar', [
         'matched'    => (int) $counts['matched'],
         'partial'    => $partial,
+        'hidden'     => (int) ($hidden ?? 0),
         'messageId'  => (int) $message->getId(),
         'csrfToken'  => $csrfToken ?? '',
         'actionBase' => $actionBase,
@@ -82,6 +84,5 @@ $rowContext = [
             'unit'        => 'Zahlungen',
             'regionLinks' => true,
         ], 'Z77\Shared') ?>
-        <p class="be-form__hint">Verbuchen legt je zugeordnete Transaktion eine Zahlung auf der Rechnung an (Valuta, Konto des Zahlungsziels). Mehr als offen: der Rest bleibt als Überzahlung stehen. Bereits beglichen: nichts gebucht, die Transaktion wird wieder offen.</p>
     </div>
 </div>

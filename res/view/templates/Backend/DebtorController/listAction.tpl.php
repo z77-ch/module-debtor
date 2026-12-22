@@ -98,7 +98,7 @@ $view         = $state->extra('view');
                         <?php if ($item->isSettled()): ?>
                         <a class="be-list__cell be-list__state be-list__state--closed" href="<?= e($detail) ?>" data-window-open="<?= e($detail) ?>" aria-label="<?= e($item->documentName()) ?> öffnen" title="<?= e($item->documentName()) ?> öffnen"><svg class="be-icon" width="14" height="14" aria-hidden="true"><use href="#icon-lock"/></svg></a>
                         <?php else: ?>
-                        <span class="be-list__cell"><button type="button" class="be-tree__menu" title="Aktionen" aria-label="Aktionen — <?= e($item->documentName()) ?>" aria-haspopup="menu" aria-expanded="false" data-menu-open="<?= e($actionBase . '/actions?id=' . $item->id) ?>">⋮</button></span>
+                        <span class="be-list__cell"><button type="button" class="be-tree__menu" title="Aktionen" aria-label="Aktionen: «<?= e($item->documentName()) ?>»" aria-haspopup="menu" aria-expanded="false" data-menu-open="<?= e($actionBase . '/actions?id=' . $item->id) ?>">⋮</button></span>
                         <?php endif; ?>
                         <?php if ($definition->shows('status')): ?>
                         <span class="be-list__cell" data-field="status">
@@ -106,9 +106,9 @@ $view         = $state->extra('view');
                             <?php if ($item->level > 0): ?><small class="be-list__cell--muted" title="Höchste Mahnstufe">M<?= $item->level ?></small><?php endif; ?>
                         </span>
                         <?php endif; ?>
-                        <label class="be-list__cell be-list__cell--num be-list__cell--mono" for="<?= e($definition->inputId('f_nr')) ?>" data-field="number"><?= $item->number ?><?= $item->kind->value === 'fee' ? ' <small class="be-list__cell--muted">Geb.</small>' : '' ?></label>
+                        <label class="be-list__cell be-list__cell--mono" for="<?= e($definition->inputId('f_nr')) ?>" data-field="number"><?= $item->number ?><?= $item->kind->value === 'fee' ? ' <small class="be-list__cell--muted">Geb.</small>' : '' ?></label>
                         <?php if ($definition->shows('f_customer')): ?>
-                        <label class="be-list__cell be-list__cell--num be-list__cell--mono" for="<?= e($definition->inputId('f_customer')) ?>" data-priority="2" data-field="customer"><?= $item->customerNumber > 0 ? $item->customerNumber : '' ?></label>
+                        <label class="be-list__cell be-list__cell--mono" for="<?= e($definition->inputId('f_customer')) ?>" data-priority="2" data-field="customer"><?= $item->customerNumber > 0 ? $item->customerNumber : '' ?></label>
                         <?php endif; ?>
                         <label class="be-list__cell" for="<?= e($definition->inputId('f_name')) ?>" data-field="name"><?= e($item->name) ?></label>
                         <?php if ($definition->shows('f_gross')): ?>

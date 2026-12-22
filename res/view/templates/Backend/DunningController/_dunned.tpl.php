@@ -9,7 +9,8 @@
  *   - the leading cells (table rule 5): the checkbox of the form `#dunning-mail` (the head ticks all,
  *     `checkAll`), then the ⋮ of the notice (MENU-001 → `notice-actions`);
  *   - «Per E-Mail senden …» is bound to the selection → the bar ABOVE the list; a SECONDARY button
- *     (F3 — it posts nothing itself, the confirmation page does), with its fact line. Only with the
+ *     (F3 — it posts nothing itself, the confirmation page does), no hint line beside it (hint sweep
+ *     2026-12-22, D7: the help's «Per E-Mail senden …»). Only with the
  *     outbox (module-mailing) and rows;
  *   - «offen» is the invoice's open amount TODAY (F9 — the amount at the notice is on its PDF);
  *     «Gebühr offen» what its fee documents still owe (F5: a paid invoice with an open fee stays
@@ -51,7 +52,6 @@ $link    = static fn(array $changes = []): string => $listUrl . '?' . $state->qu
         </form>
         <div class="z77-form-actions">
             <button type="submit" form="dunning-mail" class="be-btn be-btn--ghost be-btn--sm">Per E-Mail senden …</button>
-            <small class="be-list__cell--muted">für die angekreuzten Mahnungen</small>
         </div>
         <?php endif; ?>
 
@@ -67,8 +67,8 @@ $link    = static fn(array $changes = []): string => $listUrl . '?' . $state->qu
                 <div class="be-list__item" data-dunning-notice="<?= $row->noticeId ?>" data-dunned-invoice="<?= $row->id ?>">
                     <div class="be-list__row">
                         <span class="be-list__cell"><?php if ($mailable): ?><input type="checkbox" name="notice[]" form="dunning-mail" value="<?= $row->noticeId ?>" aria-label="<?= e($level . ' zu ' . $row->documentName()) ?> auswählen"><?php endif; ?></span>
-                        <span class="be-list__cell"><button type="button" class="be-tree__menu" title="Aktionen" aria-label="Aktionen — <?= e($level . ' zu ' . $row->documentName()) ?>" aria-haspopup="menu" aria-expanded="false" data-menu-open="<?= e($actionBase . '/notice-actions?id=' . $row->noticeId) ?>">⋮</button></span>
-                        <label class="be-list__cell be-list__cell--num be-list__cell--mono" for="<?= e($definition->inputId('f_nr')) ?>" data-field="number"><?= $row->number ?></label>
+                        <span class="be-list__cell"><button type="button" class="be-tree__menu" title="Aktionen" aria-label="Aktionen: <?= e($level) ?> zu «<?= e($row->documentName()) ?>»" aria-haspopup="menu" aria-expanded="false" data-menu-open="<?= e($actionBase . '/notice-actions?id=' . $row->noticeId) ?>">⋮</button></span>
+                        <label class="be-list__cell be-list__cell--mono" for="<?= e($definition->inputId('f_nr')) ?>" data-field="number"><?= $row->number ?></label>
                         <label class="be-list__cell" for="<?= e($definition->inputId('f_name')) ?>" data-field="name"><?= e($row->name) ?></label>
                         <?php if ($definition->shows('level')): ?>
                         <span class="be-list__cell" data-field="level"><?= e($level) ?></span>

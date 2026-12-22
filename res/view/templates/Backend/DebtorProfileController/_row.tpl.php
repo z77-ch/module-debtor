@@ -36,7 +36,7 @@ $terms      = $profile === null ? null : ($termsByCode[$profile->getPaymentTerms
                     <div class="be-list__row<?= $active ? '' : ' be-list__row--inactive' ?>">
                         <?php if ($profile !== null): ?>
                         <span class="be-list__cell be-list__cell--switch">
-                            <label class="be-switch be-switch--sm" title="<?= $profile->isActive() ? 'Aktiv — wird für neue Rechnungen angeboten' : 'Inaktiv — nur noch für bestehende Belege' ?>">
+                            <label class="be-switch be-switch--sm" title="<?= $profile->isActive() ? 'Aktiv: wird für neue Rechnungen angeboten' : 'Inaktiv: nur noch für bestehende Belege' ?>">
                                 <input type="checkbox" class="be-switch__input" aria-label="<?= e('Aktiv: ' . $name) ?>"
                                        data-fetch-toggle="<?= e($actionBase) ?>/toggle-active?id=<?= (int) $profile->getId() ?>"<?= $profile->isActive() ? ' checked' : '' ?>>
                                 <span class="be-switch__track"><span class="be-switch__thumb"></span></span>
@@ -51,7 +51,7 @@ $terms      = $profile === null ? null : ($termsByCode[$profile->getPaymentTerms
                         <?php endif; ?>
                         <label class="be-list__cell be-list__cell--name" for="<?= e($definition->inputId('f_name')) ?>" data-field="name"><?= e($name) ?> <small class="be-list__cell--muted" title="Sprache der Belege">· <?= e(mb_strtoupper($contact->getLanguage())) ?></small></label>
                         <?php if ($definition->shows('f_number')): ?>
-                        <label class="be-list__cell be-list__cell--num" for="<?= e($definition->inputId('f_number')) ?>" data-field="customer-number"><?= $profile !== null ? e((string) $profile->getCustomerNumber()) : '' ?></label>
+                        <label class="be-list__cell be-list__cell--mono" for="<?= e($definition->inputId('f_number')) ?>" data-field="customer-number"><?= $profile !== null ? e((string) $profile->getCustomerNumber()) : '' ?></label>
                         <?php endif; ?>
                         <?php if ($definition->shows('f_city')): ?>
                         <label class="be-list__cell" for="<?= e($definition->inputId('f_city')) ?>" data-priority="2" data-field="place"><?= e($city ?? '') ?></label>

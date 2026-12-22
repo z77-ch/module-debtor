@@ -3,7 +3,7 @@
  * The Faktura-Journal (ADR-054, step 3 of the build plan) — one tab at a time (toolbar):
  *
  *   - «Im Journal»: the pending step at the top (backend-screen.md §4 — «a pending step must be
- *     visible»): count, total and the oldest date, or — red — the blockers («Neu fakturieren
+ *     visible»): count, total and the oldest date (no hint line, hint sweep 2026-12-22, D7), or — red — the blockers («Neu fakturieren
  *     nötig», with each document's mask); then a STANDARD LIST (listing.md) of the issued
  *     documents — the state icon opens the document's mask as a window (ADR-047), every
  *     searchable cell a `<label for>` of its column search; under the list the totals per VAT code
@@ -57,13 +57,12 @@ $posted      = $view === InvoiceJournalListing::VIEW_POSTED;
         <?php if (!$posted): ?>
         <?php if ($blockers !== []): ?>
         <div class="be-modal__alert be-modal__alert--error" role="status" data-journal-blocked="<?= count($blockers) ?>">
-            <strong>Verbuchen gesperrt — <?= count($blockers) === 1 ? '1 Dokument muss' : count($blockers) . ' Dokumente müssen' ?> neu fakturiert werden:</strong>
+            <strong>Verbuchen gesperrt: <?= count($blockers) === 1 ? '1 Dokument muss' : count($blockers) . ' Dokumente müssen' ?> neu fakturiert werden:</strong>
             <?php foreach ($blockers as $i => $blocker): ?><?= $i > 0 ? ' · ' : ' ' ?><a href="<?= e($invoiceBase . '/edit?id=' . $blocker['id']) ?>" data-window-open="<?= e($invoiceBase . '/edit?id=' . $blocker['id']) ?>"><?= e($blocker['name']) ?></a> <small>(<?= e($blocker['reason']) ?>)</small><?php endforeach; ?>
         </div>
         <?php elseif ($totals['count'] > 0): ?>
         <div class="be-list__bar" role="status" data-journal-pending="<?= (int) $totals['count'] ?>">
             <span><strong><?= (int) $totals['count'] ?> <?= $totals['count'] === 1 ? 'Dokument' : 'Dokumente' ?> im Journal · noch nicht verbucht</strong> · Total <?= e($fmt($money($totals['gross']))) ?><?= $totals['oldest'] !== null ? ' · ältestes vom ' . e((new \DateTimeImmutable($totals['oldest']))->format('d.m.Y')) : '' ?></span>
-            <small class="be-list__cell--muted">«Journal verbuchen …» übernimmt alle in die Buchhaltung</small>
         </div>
         <?php endif; ?>
         <?php endif; ?>
@@ -78,12 +77,12 @@ $posted      = $view === InvoiceJournalListing::VIEW_POSTED;
                 $id    = (int) $document->getId();
                 $url   = $invoiceBase . '/edit?id=' . $id;
                 $sign  = $document->kind()->sign();
-                $title = 'fakturiert — im Faktura-Journal, noch nicht verbucht';
+                $title = 'fakturiert: im Faktura-Journal, noch nicht verbucht';
                 ?>
                 <div class="be-list__item" data-invoice-id="<?= $id ?>">
                     <div class="be-list__row">
                         <a class="be-list__cell be-list__state be-list__state--closed" href="<?= e($url) ?>" data-window-open="<?= e($url) ?>" aria-label="<?= e($document->documentName() . ' — ' . $title) ?>" title="<?= e($title) ?>"><svg class="be-icon" width="14" height="14" aria-hidden="true"><use href="#icon-lock"/></svg></a>
-                        <label class="be-list__cell be-list__cell--num be-list__cell--mono" for="<?= e($definition->inputId('f_nr')) ?>"><?= (int) $document->getNumber() ?><?= $document->isCreditNote() ? ' <small class="be-list__cell--muted">GS</small>' : '' ?></label>
+                        <label class="be-list__cell be-list__cell--mono" for="<?= e($definition->inputId('f_nr')) ?>"><?= (int) $document->getNumber() ?><?= $document->isCreditNote() ? ' <small class="be-list__cell--muted">GS</small>' : '' ?></label>
                         <?php if ($definition->shows('f_date')): ?>
                         <label class="be-list__cell" for="<?= e($definition->inputId('f_date')) ?>"><?= e($document->getInvoiceDate()->format('d.m.Y')) ?></label>
                         <?php endif; ?>
@@ -136,7 +135,7 @@ $posted      = $view === InvoiceJournalListing::VIEW_POSTED;
             </div>
         </div>
         <?php if (!$posted && $documents === []): ?>
-        <p class="be-list__empty"><?= $state->isActive() ? 'Kein Dokument gefunden.' : 'Das Faktura-Journal ist leer — fakturierte Rechnungen erscheinen hier, bis das Journal verbucht ist.' ?></p>
+        <p class="be-list__empty"><?= $state->isActive() ? 'Kein Dokument gefunden.' : 'Das Faktura-Journal ist leer.' ?></p>
         <?php elseif ($posted && $protocols === []): ?>
         <p class="be-list__empty"><?= $state->isActive() ? 'Kein Journal gefunden.' : 'Noch kein Journal verbucht.' ?></p>
         <?php endif; ?>

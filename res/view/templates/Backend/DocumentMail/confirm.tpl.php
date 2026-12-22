@@ -10,7 +10,10 @@
  * action queues ONE outbox mail through `Mail\DocumentMailer` — the PDF is rendered at send time.
  *
  * Used by module-order (in the order window — `$window`, the order's record) and by the dunning
- * screen (a page). Action row first (ADR-049).
+ * screen (a page). Action row first (ADR-049). No hint paragraph (hint sweep 2026-12-22, D7): how
+ * the mail is built and sent is the help of the screen it comes from (order `edit.help`, dunning
+ * `list.help`, invoice `form.help`) — the caller attaches it with `HelpService::inherit()`
+ * (HELP-INHERIT-001; the invoice and the dunning do, the order not yet).
  *
  * @var string $documentName  «Offerte 12», «Mahnung zu Rechnung 26100012»
  * @var array{to: string, subject: string, language: string}|null $mail  null = cannot be mailed
@@ -59,11 +62,11 @@ $winAttr  = $window
         <div class="be-list__section-header"><h2 class="be-list__section-title"><?= e($title) ?></h2></div>
         <?php endif; ?>
         <?php if (empty($mailable)): ?>
-        <div class="be-modal__alert be-modal__alert--error">Das Modul «Mailing» (Postausgang) ist nicht installiert — Belege können nicht per E-Mail gesendet werden.</div>
+        <div class="be-modal__alert be-modal__alert--error">Das Modul «Mailing» (Postausgang) ist nicht installiert. Belege können nicht per E-Mail gesendet werden.</div>
         <?php elseif ($mail === null): ?>
-        <div class="be-modal__alert be-modal__alert--error" data-mail-skipped><?= e($documentName) ?>: <?= e((string) $reason) ?> — keine E-Mail möglich. <?= e($addressNote ?? '') ?></div>
+        <div class="be-modal__alert be-modal__alert--error" data-mail-skipped><?= e($documentName) ?>: <?= e((string) $reason) ?>. Keine E-Mail möglich. <?= e($addressNote ?? '') ?></div>
         <?php elseif (empty($mailReady)): ?>
-        <div class="be-modal__alert">Der E-Mail-Versand ist nicht eingerichtet (Service › E-Mail, Absender und Versandart) — die E-Mail wartet im Postausgang, bis er es ist.</div>
+        <div class="be-modal__alert">Der E-Mail-Versand ist nicht eingerichtet (Service › E-Mail, Absender und Versandart). Die E-Mail wartet im Postausgang, bis er es ist.</div>
         <?php endif; ?>
         <?php if (!empty($mailable) && $mail !== null): ?>
         <?= $this->partial('partials/senderIdentityField', $senders, 'Z77\\Shared') ?>
@@ -80,6 +83,5 @@ $winAttr  = $window
         <?php if ($before !== []): ?>
         <div class="be-modal__alert" data-mail-before>Bereits: <?= e(DocumentMailer::deliveryLine($before[count($before) - 1])) ?><?= count($before) > 1 ? ' (' . count($before) . ' E-Mails)' : '' ?>.</div>
         <?php endif; ?>
-        <p class="be-form__hint">Der Beleg geht als E-Mail mit seinem PDF im Anhang — erstellt beim Versand, so wie der Beleg dann dasteht. Betreff und Text: Service › E-Mail › Beleg-Mails; Absender ist das eingerichtete Mail-Konto, mit deinem Anzeigenamen («Senden als»); Antworten gehen an die gewählte Adresse. Der Versand läuft im Hintergrund (Service › Postausgang).</p>
     </form>
 </div>
